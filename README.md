@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SMS Tex Sarees | E-commerce Platform
 
-## Getting Started
+A full-stack web application for browsing and purchasing sarees, built with Next.js. The project demonstrates product catalog presentation, inventory-related workflows and integration with hosted services.
 
-First, run the development server:
+## Project overview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Responsive storefront and product browsing.
+- Catalog, collections, reviews and product display components.
+- Server-side integration with Firebase and Cloudinary for application data and media.
+- Next.js application structure with reusable UI components.
+
+## Technology
+
+| Area | Stack |
+| --- | --- |
+| Frontend | Next.js · React · JavaScript · Tailwind CSS |
+| Server | Next.js server-side routes and libraries |
+| Data and authentication | Firebase / Firebase Admin |
+| Media | Cloudinary |
+| Development | npm · ESLint · Git |
+
+## Project layout
+
+- `src/app/` — Next.js application pages and routes
+- `src/components/` — reusable UI components
+- `src/lib/` — server-side service and application logic
+- `public/` — static assets
+- `scratch_upload.js` — optional, manual media import utility
+
+## Local development
+
+1. Install a supported Node.js version for Next.js 16 (Node.js 20.9 or newer) and npm.
+2. Clone this repository and run:
+
+   ```bash
+   npm ci
+   npm run dev
+   ```
+
+3. Open http://localhost:3000.
+
+A full local run requires your own development service accounts and environment configuration. Do not use production credentials or real customer data for a portfolio demo. Configure `.env.local` privately, including the relevant application-specific variables. Examples of server-side variables used in the code:
+
+```dotenv
+FIREBASE_PROJECT_ID=
+FIREBASE_CLIENT_EMAIL=
+FIREBASE_PRIVATE_KEY=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+These are configuration names only, not a complete production environment template; other features may require additional settings. Never commit `.env.local`, service-account keys or payment-provider secrets.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Validation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+```
 
-## Learn More
+A successful build and end-to-end checkout require the appropriate development configuration. Test payment and upload workflows only against authorized test services.
 
-To learn more about Next.js, take a look at the following resources:
+## Scope
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+This repository is a project source snapshot, not an unrestricted public deployment template. Operational configuration, customer data and third-party credentials are deliberately excluded.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Author
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Madhanraj Raji · [Portfolio](https://my-portfolio-madhanraj-raji.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/madhanraj13)
