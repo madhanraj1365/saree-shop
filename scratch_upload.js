@@ -1,33 +1,61 @@
-const cloudinary = require('cloudinary').v2;
-const path = require('path');
-const fs = require('fs');
+const { v2: cloudinary } = require('cloudinary');
+const fs = require('node:fs');
+const path = require('node:path');
 
-cloudinary.config({
-  cloud_name: 'dwgkl7mg3',
-  api_key: '916215241244223',
-  api_secret: 'UBXyKgLCqASuZZHcRnsbxIwxZLc',
-  secure: true,
-});
+const required = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
 
-async function upload() {
-  const images = [
-    { name: 'mint-green-pattu', path: 'C:\\Users\\Madhanraj\\.gemini\\antigravity\\brain\\48e34ab9-c368-4e43-a0f1-909d7320f89e\\media__1776800948902.jpg' },
-    { name: 'ivory-pattu', path: 'C:\\Users\\Madhanraj\\.gemini\\antigravity\\brain\\48e34ab9-c368-4e43-a0f1-909d7320f89e\\media__1776800948874.jpg' },
-    { name: 'grey-blue-pattu', path: 'C:\\Users\\Madhanraj\\.gemini\\antigravity\\brain\\48e34ab9-c368-4e43-a0f1-909d7320f89e\\media__1776800948889.jpg' }
-  ];
+async function main(args) {
+  if (!args.length || args.some(arg => !arg.includes('='))) {
+    console.error('Usage: node --env-file=.env.local scratch_upload.js public-id=/path/to/image.jpg');
+    process.exitCode = 1;
+    return;
+  }
 
-  for (const img of images) {
+  const missing = required.filter(name => !process.env[name]);
+  if (missing.length) {
+    console.error('Missing environment variables: ' + missing.join(', '));
+    process.exitCode = 1;
+    return;
+  }
+
+  const images = args.map(arg => {
+    const index = arg.indexOf('=');
+    return { name: arg.slice(0, index), file: path.resolve(arg.slice(index + 1)) };
+  });
+
+  // Validate all inputs before performing any upload.
+  for (const image of images) {
+    if (!/^[a-zA-Z0-9_-]+$/.test(image.name) || !fs.existsSync(image.file) || !fs.statSync(image.file).isFile()) {
+      console.error('Invalid image argument: ' + image.name);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true,
+  });
+
+  for (const image of images) {
     try {
-      console.log(`Uploading ${img.name}...`);
-      const result = await cloudinary.uploader.upload(img.path, {
+      const result = await cloudinary.uploader.upload(image.file, {
         folder: 'saree-shop/pattu',
-        public_id: img.name,
+        public_id: image.name,
+        overwrite: false,
       });
-      console.log(`${img.name} -> ${result.secure_url}`);
-    } catch (e) {
-      console.error(e);
+      console.log(image.name + ' -> ' + result.secure_url);
+    } catch (error) {
+      // Do not log full provider responses that may contain sensitive details.
+      console.error('Upload failed for ' + image.name + ': ' + (error.http_code || 'provider error'));
+      process.exitCode = 1;
     }
   }
 }
 
-upload();
+main(process.argv.slice(2)).catch(() => {
+  console.error('Upload failed.');
+  process.exitCode = 1;
+});
